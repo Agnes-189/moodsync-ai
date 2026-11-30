@@ -1,37 +1,93 @@
 {% extends "base.html" %}
+
 {% block content %}
 <div class="dashboard">
-    <h1>{{ title }}</h1>
-    
-    {% if not is_favorites_page %}
-    <form action="{{ url_for('main.search') }}" method="GET" class="search-bar">
-        <input type="text" name="q" class="form-control" placeholder="Search tracks, artists, or genres..." value="{{ search_query or '' }}">
-        <button type="submit" class="btn" style="width: auto; padding: 0 2rem;">Search</button>
-    </form>
+    <div class="dashboard-header">
+        <div>
+            <h1>{{ title }}</h1>
+            <p class="subtitle">Stream music live online or let the AI Mood Companion match your vibe.</p>
+        </div>
 
-    <div class="categories-nav">
-        <a href="{{ url_for('main.home') }}" class="category-pill {% if not active_category %}active{% endif %}">All</a>
-        {% for cat in categories %}
-            <a href="{{ url_for('main.category_filter', category_id=cat.id) }}" 
-               class="category-pill {% if active_category and active_category.id == cat.id %}active{% endif %}">
-               {{ cat.name }}
-            </a>
-        {% endfor %}
+        <form action="{{ url_for('main.search') }}" method="GET" class="search-form">
+            <input type="text" name="q" class="form-control" placeholder="Search any artist, song, or genre..." value="{{ search_query }}">
+            <button type="submit" class="btn">Search</button>
+        </form>
     </div>
+
+    {% if not is_favorites_page %}
+        <div class="category-pills">
+            <a href="{{ url_for('main.home') }}" class="pill {% if not active_category %}active{% endif %}">
+                All
+            </a>
+            {% for cat in categories %}
+                <a href="{{ url_for('main.category_filter', category_id=cat.id) }}"
+                   class="pill {% if active_category and active_category.id == cat.id %}active{% endif %}">
+                    {{ cat.name }}
+                </a>
+            {% endfor %}
+        </div>
     {% endif %}
 
-    {% if songs %}
+    {% if online_tracks %}
+        <div class="music-grid">
+            {% for track in online_tracks %}
+            <div class="music-card">
+                <img src="{{ track.cover_art }}" alt="Cover for {{ track.title }}" class="card-img">
+                <div class="card-content">
+                    <div class="card-meta">
+                        <span>{{ track.genre }}</span>
+                        <span>{{ track.duration }}</span>
+                    </div>
+                    <h3 class="card-title">{{ track.title }}</h3>
+                    <p class="card-artist">{{ track.artist }}</p>
+
+                    <div class="card-actions">
+                        <button type="button" class="btn stream-btn"
+                                data-stream="{{ track.stream_url }}"
+                                data-title="{{ track.title }}"
+                                data-artist="{{ track.artist }}"
+                                data-cover="{{ track.cover_art }}"
+                                onclick="playTrack(this.dataset.stream, this.dataset.title, this.dataset.artist, this.dataset.cover)">
+                            ▶ Stream Live
+                        </button>
+                        <a href="{{ track.external_url }}" target="_blank" rel="noopener noreferrer" class="play-link">
+                            Full Track &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% elif songs %}
         <div class="music-grid">
             {% for song in songs %}
             <div class="music-card">
                 <img src="{{ song.cover_art }}" alt="Cover for {{ song.title }}" class="card-img">
                 <div class="card-content">
+                    <div class="card-meta">
+                        <span>{{ song.song_type.replace('_', ' ') if song.song_type else 'Track' }}</span>
+                        <span>{{ song.duration or '' }}</span>
+                    </div>
                     <h3 class="card-title">{{ song.title }}</h3>
                     <p class="card-artist">{{ song.artist }} &bull; {{ song.genre }}</p>
+
                     <div class="card-actions">
-                        <a href="{{ song.external_url }}" target="_blank" rel="noopener noreferrer" class="play-link">Listen External &rarr;</a>
-                        
-                        <form action="{{ url_for('main.toggle_favorite', song_id=song.id) }}" method="POST" style="margin:0;">
+                        {% if song.audio_file %}
+                            <button type="button" class="btn stream-btn"
+                                    data-stream="{{ url_for('static', filename=song.audio_file) }}"
+                                    data-title="{{ song.title }}"
+                                    data-artist="{{ song.artist }}"
+                                    data-cover="{{ song.cover_art }}"
+                                    onclick="playTrack(this.dataset.stream, this.dataset.title, this.dataset.artist, this.dataset.cover)">
+                                ▶ Stream
+                            </button>
+                        {% elif song.external_url %}
+                            <a href="{{ song.external_url }}" target="_blank" rel="noopener noreferrer" class="play-link">
+                                Listen &rarr;
+                            </a>
+                        {% endif %}
+
+                        <form action="{{ url_for('main.toggle_favorite', song_id=song.id) }}" method="POST" class="inline-form">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             {% if song.id in user_fav_ids %}
                                 <button type="submit" class="fav-btn active">★ Saved</button>
@@ -45,7 +101,7 @@
             {% endfor %}
         </div>
     {% else %}
-        <p style="color: var(--text-muted);">No music found in this section yet.</p>
+        <p class="empty-msg">No tracks available right now. Try searching for an artist or genre above!</p>
     {% endif %}
 </div>
 {% endblock %}
