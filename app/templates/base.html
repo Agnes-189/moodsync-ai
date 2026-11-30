@@ -6,17 +6,18 @@
     <title>MoodSync AI - {{ title }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body style="padding-bottom: 95px;">
     <nav class="navbar">
         <a href="{{ url_for('main.home') }}" class="nav-brand">MoodSync AI</a>
         <div class="nav-links">
             {% if current_user.is_authenticated %}
                 <a href="{{ url_for('main.home') }}">Explore</a>
                 <a href="{{ url_for('main.favorites') }}">Favourites</a>
-                <span class="ai-placeholder">AI Mood Companion (Coming Soon)</span>
+                <a href="{{ url_for('main.mood_companion') }}" style="color: var(--accent-pink); font-weight: bold;">AI Companion ✨</a>
+                <a href="{{ url_for('admin.catalog_manager') }}" style="color: var(--accent-violet);">Admin</a>
                 <form action="{{ url_for('auth.logout') }}" method="POST" style="display:inline;">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit">Logout</button>
+                    <button type="submit" style="background: none; border: none; color: var(--text-main); font-size: 1rem; font-family: inherit; cursor: pointer; padding: 0;">Logout</button>
                 </form>
             {% else %}
                 <a href="{{ url_for('auth.login') }}">Login</a>
@@ -38,5 +39,30 @@
     <main>
         {% block content %}{% endblock %}
     </main>
+
+    <!-- Persistent Bottom Streaming Player -->
+    <div id="audio-player-bar" style="display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #12121a; border-top: 1px solid var(--accent-violet); padding: 0.75rem 2rem; z-index: 1000; align-items: center; justify-content: space-between; gap: 1.5rem; box-shadow: 0 -4px 20px rgba(0,0,0,0.6);">
+        <div style="display: flex; align-items: center; gap: 0.9rem; min-width: 220px;">
+            <img id="player-cover" src="" alt="Cover" style="width: 48px; height: 48px; border-radius: 6px; object-fit: cover;">
+            <div>
+                <div id="player-title" style="font-weight: bold; color: var(--text-main); font-size: 0.95rem;">Select a track</div>
+                <div id="player-artist" style="color: var(--text-muted); font-size: 0.8rem;">MoodSync Stream</div>
+            </div>
+        </div>
+        <audio id="main-audio-element" controls style="flex: 1; max-width: 650px; height: 38px;"></audio>
+    </div>
+
+    <script>
+        function playTrack(audioUrl, title, artist, coverUrl) {
+            const bar = document.getElementById('audio-player-bar');
+            const audio = document.getElementById('main-audio-element');
+            document.getElementById('player-title').textContent = title;
+            document.getElementById('player-artist').textContent = artist;
+            document.getElementById('player-cover').src = coverUrl;
+            bar.style.display = 'flex';
+            audio.src = audioUrl;
+            audio.play();
+        }
+    </script>
 </body>
 </html>
