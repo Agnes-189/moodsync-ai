@@ -94,24 +94,61 @@ body {
 
 /* Discovery Grid */
 .dashboard { padding: 2rem; }
-.categories-nav {
+
+.dashboard-header {
     display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
     gap: 1rem;
-    overflow-x: auto;
+    margin-bottom: 1.5rem;
+}
+
+.dashboard-header h1 {
+    margin-bottom: 0.25rem;
+}
+
+.subtitle, .empty-msg {
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.search-form {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 380px;
+    width: 100%;
+}
+
+.search-form .btn {
+    width: auto;
+    padding: 0.75rem 1.25rem;
+}
+
+.categories-nav, .category-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
     margin-bottom: 2rem;
     padding-bottom: 0.5rem;
 }
-.category-pill {
-    padding: 0.5rem 1rem;
+
+.category-pill, .pill {
+    padding: 0.45rem 1rem;
     background: var(--bg-card);
     border: 1px solid var(--accent-violet);
-    color: white;
+    color: var(--text-main);
     text-decoration: none;
+    font-size: 0.85rem;
     border-radius: 20px;
     white-space: nowrap;
+    transition: background 0.2s;
 }
-.category-pill.active, .category-pill:hover {
+
+.category-pill.active, .category-pill:hover,
+.pill.active, .pill:hover {
     background: var(--accent-violet);
+    color: #fff;
 }
 
 .search-bar {
@@ -124,7 +161,7 @@ body {
 
 .music-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 2rem;
 }
 
@@ -146,6 +183,16 @@ body {
 }
 
 .card-content { padding: 1rem; }
+
+.card-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--accent-violet);
+    margin-bottom: 0.25rem;
+    text-transform: uppercase;
+}
+
 .card-title { font-size: 1.1rem; margin: 0 0 0.5rem 0; }
 .card-artist { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem; }
 
@@ -153,12 +200,23 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 0.5rem;
+}
+
+.stream-btn {
+    width: auto;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+}
+
+.inline-form {
+    margin: 0;
 }
 
 .play-link {
     color: var(--accent-pink);
     text-decoration: none;
-    font-size: 0.9rem;
+    font-size: 0.85rem;
 }
 
 .fav-btn {
